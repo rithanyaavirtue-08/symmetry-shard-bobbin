@@ -1524,3 +1524,103 @@
       for (const b of this.bobbins) {
         b.reeling = isReeling && activeBobbin && b.id === activeBobbin.id;
       }
+
+      // Bobbin movement via keyboard (when in BOBBIN focus) or pointer drag
+      const bobbinAccel = 760;
+      for (const b of this.bobbins) {
+        let ax = 0;
+        let ay = 0;
+
+        if (this.controlFocus === "BOBBIN" && activeBobbin && b.id === activeBobbin.id && mag > 0) {
+          ax += moveX * bobbinAccel;
+          ay += moveY * bobbinAccel;
+        }
+
+        if (this.pointer.down && this.pointer.dragBobbinId === b.id) {
+          const dx = this.pointer.x - b.x;
+          const dy = this.pointer.y - b.y;
+          ax += clamp(dx * 8, -720, 720);
+          ay += clamp(dy * 8, -720, 720);
+        }
+
+        // Subtle bridge-thread coupling between bobbins
+        for (const [id1, id2] of this.level.bridgeThreads) {
+          if (id1 === b.id || id2 === b.id) {
+            const otherId = id1 === b.id ? id2 : id1;
+            const other = this.bobbins.find((ob) => ob.id === otherId);
+            if (other) {
+              const d = dist(b, other);
+              if (d > 920) {
+                const ux = (other.x - b.x) / d;
+                const uy = (other.y - b.y) / d;
+                ax += ux * (d - 920) * 1.6;
+                ay += uy * (d - 920) * 1.6;
+              }
+            }
+          }
+        }
+
+        b.vx = (b.vx + ax * dt) * Math.exp(-5.5 * dt);
+        b.vy = (b.vy + ay * dt) * Math.exp(-5.5 * dt);
+
+        const prevX = b.x;
+        const prevY = b.y;
+        b.x = clamp(b.x + b.vx * dt, PLAYFIELD.minX + 10, PLAYFIELD.maxX - 10);
+        b.y = clamp(b.y + b.vy * dt, PLAYFIELD.minY + 10, PLAYFIELD.maxY - 10);
+
+        const movedDist = Math.hypot(b.x - prevX, b.y - prevY);
+        if (movedDist > 0.15) {
+          // Moving bobbins consumes spool thread proportional to travel
+          this.consumeSpool(movedDist * 0.15);
+          b.spinAngle += movedDist * 0.09;
+        }
+
+        if (b.reeling) {
+          b.spinAngle += 9.5 * dt;
+          b.pulseGlow = Math.min(1, b.pulseGlow + dt * 5);
+          this.consumeSpool(16 * dt);
+          this.sfx.reelTick();
+        } else {
+          b.pulseGlow = Math.max(0, b.pulseGlow - dt * 4);
+        }
+      }
+
+      // Shard direct keyboard nudge (when in SHARD focus)
+      if (this.controlFocus === "SHARD" && selectedShard && !selectedShard.locked && mag > 0) {
+        const nudgeForce = 260; // Gentle workshop nudge; cannot overpower taut threads alone
+        selectedShard.vx += moveX * nudgeForce * dt;
+        selectedShard.vy += moveY * nudgeForce * dt;
+      }
+    }
+
+    consumeSpool(amount) {
+      if (amount <= 0) return;
+      this.spoolRemaining = Math.max(0, this.spoolRemaining - amount);
+    }
+
+    updateShardsAndThreads(dt) {
+      // Reset per-frame thread measurements
+      for (const s of this.shards) {
+        if (s.locked) continue;
+
+        let fx = this.currentForce.x;
+        let fy = this.currentForce.y;
+
+        // Mouse drag applies a capped workshop-caliper force (cannot bypass bobbin tethers!)
+        if (this.pointer.down && this.pointer.dragShardId === s.id) {
+          const dx = this.pointer.x - s.x;
+          const dy = this.pointer.y - s.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 2) {
+            const maxDragForce = 285;
+            const pull = Math.min(maxDragForce, d * 5.2);
+            fx += (dx / d) * pull;
+            fy += (dy / d) * pull;
+          }
+        }
+
+        // Apply tension from all threads attached to this shard
+        const attachedThreads = this.threads.filter((t) => t.shardId === s.id);
+        for (const th of attachedThreads) {
+          const b = this.bobbins.find((bob) => bob.id === th.bobbinId);
+          if (!b) continue;
