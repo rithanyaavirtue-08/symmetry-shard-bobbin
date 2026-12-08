@@ -25,3 +25,33 @@
           <span id="hud-seams" class="hud-value">0 / 2</span>
         </div>
       </div>
+
+      <div class="hud-group hud-spool-group">
+        <div class="spool-header">
+          <span class="hud-label">SPOOL THREAD</span>
+          <span id="hud-spool-text" class="hud-value">1000 / 1000</span>
+        </div>
+        <div class="spool-bar-track">
+          <div id="hud-spool-bar" class="spool-bar-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-tide-group">
+        <div id="tide-indicator" class="tide-badge tide-ebb">
+          <span class="tide-icon" id="tide-arrow">↘</span>
+          <div class="tide-text-wrap">
+            <span class="hud-label">TIDE CURRENT</span>
+            <span id="hud-tide" class="hud-value">CALM EBB</span>
+          </div>
+        </div>
+        <div class="tide-cycle-track" title="Tide reversal cycle">
+          <div id="hud-tide-bar" class="tide-cycle-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause / Resume (P)">Pause (P)</button>
+        <button id="btn-restart" class="hud-btn hud-btn-warn" type="button" title="Restart Level (R)">Restart (R)</button>
+      </div>
+    </header>
+
