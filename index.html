@@ -145,3 +145,30 @@
       </section>
 
       <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay">
+        <div class="modal-card modal-danger">
+          <div class="rose-crest" aria-hidden="true">✕</div>
+          <h2>Spool Exhausted — Game Over</h2>
+          <p class="lore">
+            Your thread spools ran empty before the rose window seams could be sealed against the tide.
+          </p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="hud-label">LEVEL</span>
+              <span id="go-level" class="stat-val">1</span>
+            </div>
+            <div class="stat-box">
+              <span class="hud-label">SEAMS DONE</span>
+              <span id="go-seams" class="stat-val">0 / 2</span>
+            </div>
+            <div class="stat-box">
+              <span class="hud-label">SCORE</span>
+              <span id="go-score" class="stat-val">0</span>
+            </div>
+          </div>
+          <div class="modal-buttons">
+            <button id="btn-gameover-restart" class="primary-btn" type="button">Instant Restart Level (R)</button>
+            <button id="btn-gameover-menu" class="secondary-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
