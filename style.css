@@ -365,3 +365,80 @@ body {
 
 .subtitle {
   font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-aqua);
+  margin-bottom: 10px;
+}
+
+.lore {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 auto 16px;
+  max-width: 600px;
+}
+
+.controls-panel {
+  background: rgba(7, 14, 26, 0.78);
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.controls-panel h2 {
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--accent-aqua);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 8px 14px;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(245, 196, 94, 0.5);
+  background: rgba(28, 44, 72, 0.9);
+  color: var(--accent-gold);
+  font-family: Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.modal-start {
+  width: min(820px, 100%);
+  padding: 18px 24px;
+}
+
+.level-select-wrap {
+  margin-bottom: 14px;
+}
+
+.level-select-wrap h2 {
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--accent-aqua);
+  margin-bottom: 8px;
+}
+
+.level-grid {
