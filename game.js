@@ -1849,3 +1849,128 @@
         ? isFlood
           ? "FLOOD SURGE"
           : "EBB FLOW"
+        : "CALM EBB";
+
+      const cyclePct = this.level.tide.cycles
+        ? (this.tideTimer / this.level.tide.cycleDuration) * 100
+        : 0;
+      this.dom.hudTideBar.style.width = `${cyclePct.toFixed(1)}%`;
+
+      // Selection & Symmetry Status
+      const selShard = this.getSelectedShard();
+      const actBobbin = this.getActiveBobbin();
+
+      this.dom.hudShard.textContent = selShard
+        ? `${selShard.id} — ${selShard.name}${selShard.locked ? " (Locked)" : ""}`
+        : "None";
+
+      this.dom.hudBobbin.textContent = actBobbin
+        ? `${actBobbin.label}${actBobbin.reeling ? " (REELING)" : " (Ready)"}`
+        : "None";
+
+      this.dom.hudFocus.textContent =
+        this.controlFocus === "BOBBIN"
+          ? `Bobbin ${this.activeBobbinId} (WASD Moves, Space Reels)`
+          : `Shard ${this.selectedShardId} (Drag/WASD Nudge, ←/→ Rotate)`;
+
+      this.dom.hudSymmetry.className = "hud-value";
+      if (this.completedSeams >= this.totalSeams) {
+        this.dom.hudSymmetry.textContent = "All Symmetrical Seams Complete!";
+        this.dom.hudSymmetry.classList.add("status-complete");
+      } else if (selShard) {
+        if (selShard.locked) {
+          this.dom.hudSymmetry.textContent = "Shard Locked — Select partner shard (Tab / Click)";
+          this.dom.hudSymmetry.classList.add("status-complete");
+        } else if (selShard.isNearTarget) {
+          this.dom.hudSymmetry.textContent = "ALIGNED! Press ENTER to Lock & Solder Seam";
+          this.dom.hudSymmetry.classList.add("status-aligned");
+        } else {
+          const px = Math.round(selShard.distToTarget);
+          const deg = Math.round((selShard.angleToTarget * 180) / Math.PI);
+          this.dom.hudSymmetry.textContent = `Offset: ${px}px, ${deg}° — Steer with Bobbin + Space, rotate ←/→`;
+          if (selShard.invalidFlash > 0) {
+            this.dom.hudSymmetry.classList.add("status-error");
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING
+    // =========================================================================
+    render() {
+      const ctx = this.ctx;
+      ctx.save();
+
+      if (this.screenShake > 0.2) {
+        ctx.translate(
+          (Math.random() - 0.5) * this.screenShake,
+          (Math.random() - 0.5) * this.screenShake
+        );
+      }
+
+      this.drawWorkshopBackground(ctx);
+      this.drawTideCurrents(ctx);
+      this.drawRoseWindow(ctx);
+      this.drawSymmetryAxes(ctx);
+      this.drawTargetSlots(ctx);
+      this.drawSeams(ctx);
+      this.drawBridgeThreads(ctx);
+      this.drawShardThreads(ctx);
+      this.drawShards(ctx);
+      this.drawBobbins(ctx);
+      this.drawParticles(ctx);
+
+      ctx.restore();
+    }
+
+    drawWorkshopBackground(ctx) {
+      // Deep stained-glass workshop chamber
+      const bgGrad = ctx.createRadialGradient(600, 360, 40, 600, 360, 740);
+      bgGrad.addColorStop(0, "#122745");
+      bgGrad.addColorStop(0.55, "#0b182d");
+      bgGrad.addColorStop(1, "#050b16");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // Subtle workshop stone grid & brass frame border
+      ctx.strokeStyle = "rgba(148, 197, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 70; x <= 1130; x += 60) {
+        ctx.beginPath();
+        ctx.moveTo(x, 65);
+        ctx.lineTo(x, 655);
+        ctx.stroke();
+      }
+      for (let y = 65; y <= 655; y += 60) {
+        ctx.beginPath();
+        ctx.moveTo(70, y);
+        ctx.lineTo(1130, y);
+        ctx.stroke();
+      }
+
+      // Workshop Playfield Frame
+      ctx.strokeStyle = "rgba(201, 154, 73, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(
+        PLAYFIELD.minX,
+        PLAYFIELD.minY,
+        PLAYFIELD.maxX - PLAYFIELD.minX,
+        PLAYFIELD.maxY - PLAYFIELD.minY
+      );
+    }
+
+    drawTideCurrents(ctx) {
+      const isFlood = this.tideState === "FLOOD";
+      const fx = this.currentForce.x;
+      const fy = this.currentForce.y;
+      const fMag = Math.hypot(fx, fy) || 1;
+      const ux = fx / fMag;
+      const uy = fy / fMag;
+
+      // Ambient water wash tint
+      ctx.save();
+      const wash = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
+      if (isFlood) {
+        wash.addColorStop(0, "rgba(129, 140, 248, 0.09)");
+        wash.addColorStop(1, "rgba(56, 189, 248, 0.03)");
