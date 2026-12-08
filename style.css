@@ -518,3 +518,74 @@ kbd {
   border-radius: 10px;
   background: rgba(8, 16, 30, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent-aqua);
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 11px 22px;
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primary-btn {
+  border: 1px solid #fde68a;
+  background: linear-gradient(135deg, #d99b26, #f5c45e);
+  color: #1c1202;
+  box-shadow: 0 6px 20px rgba(245, 196, 94, 0.35);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  border: 1px solid rgba(148, 197, 255, 0.45);
+  background: rgba(20, 36, 62, 0.92);
+  color: var(--text-main);
+}
+
+.secondary-btn:hover:not(:disabled) {
+  border-color: var(--accent-aqua);
+  filter: brightness(1.12);
+}
+
+.secondary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  #hud-top,
+  #hud-bottom {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .hud-badge,
+  .status-pill {
+    min-width: auto;
+    padding: 3px 7px;
+  }
+  .hud-value {
+    font-size: 0.82rem;
+  }
+}
