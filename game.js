@@ -523,3 +523,103 @@
         title: "6 / 10 — Tri-Axis Prism",
         roseCenter: { x: cx, y: cy },
         roseRadius: 272,
+        petals: 12,
+        spoolMax: 840,
+        posTolerance: 25,
+        rotTolerance: 0.27,
+        hint: "Level 6: Three hexagonal symmetry axes! Track each shard's axis color.",
+        tide: { cycles: true, cycleDuration: 6.2, ebbForce: { x: 118, y: -28 }, floodForce: { x: -132, y: 32 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 190, y: 245, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1010, y: 245, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 610, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Amber Kite", axisId: "axis-1", shape: "kite", palette: "amber",
+            targetA: { x: cx - 125, y: cy - 135, angle: 0.65 },
+            spawnA: { x: 205, y: 145, angle: -0.2 }, spawnB: { x: 995, y: 150, angle: 2.5 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Teal Lancet", axisId: "axis-2", shape: "lancet", palette: "teal",
+            targetA: { x: cx - 175, y: cy + 55, angle: -0.35 },
+            spawnA: { x: 175, y: 445, angle: 0.5 }, spawnB: { x: 435, y: 590, angle: -1.1 },
+            bobbinsA: [1, 3], bobbinsB: [3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Amethyst Petal", axisId: "axis-3", shape: "petal", palette: "amethyst",
+            targetA: { x: cx + 175, y: cy + 55, angle: 2.75 },
+            spawnA: { x: 1005, y: 455, angle: 2.1 }, spawnB: { x: 775, y: 585, angle: -2.0 },
+            bobbinsA: [2, 3], bobbinsB: [3], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 7) {
+      // Level 7: Storm Breakwater (Skewed axes, rapid 5.6s tide, 4 pairs = 8 shards)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (+18°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 0.31, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (-52°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - 0.91, color: "#4ce0d2" }
+      ];
+      return {
+        levelNumber: 7,
+        title: "7 / 10 — Storm Breakwater",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 272,
+        petals: 14,
+        spoolMax: 1120,
+        posTolerance: 25,
+        rotTolerance: 0.26,
+        hint: "Level 7: Rapid 5.6s storm surges! Ride the tide instead of fighting it.",
+        tide: { cycles: true, cycleDuration: 5.6, ebbForce: { x: 126, y: 42 }, floodForce: { x: -140, y: -46 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 175, y: 260, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1025, y: 260, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 610, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Ruby Lancet", axisId: "axis-1", shape: "lancet", palette: "ruby",
+            targetA: { x: cx - 165, y: cy - 120, angle: 0.6 },
+            spawnA: { x: 185, y: 145, angle: -0.3 }, spawnB: { x: 965, y: 245, angle: 2.3 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Teal Petal", axisId: "axis-2", shape: "petal", palette: "teal",
+            targetA: { x: cx - 155, y: cy + 115, angle: -0.5 },
+            spawnA: { x: 190, y: 455, angle: 0.6 }, spawnB: { x: 875, y: 145, angle: 2.1 },
+            bobbinsA: [1, 3], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Sapphire Kite", axisId: "axis-1", shape: "kite", palette: "sapphire",
+            targetA: { x: cx + 95, y: cy + 55, angle: -1.4 },
+            spawnA: { x: 790, y: 585, angle: -0.5 }, spawnB: { x: 350, y: 560, angle: -2.2 },
+            bobbinsA: [2, 3], bobbinsB: [3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 4, name: "Amber Diamond", axisId: "axis-2", shape: "diamond", palette: "amber",
+            targetA: { x: cx + 55, y: cy - 105, angle: 1.1 },
+            spawnA: { x: 430, y: 130, angle: 0.1 }, spawnB: { x: 1005, y: 445, angle: -2.1 },
+            bobbinsA: [1], bobbinsB: [2, 3], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 8) {
+      // Level 8: Gothic Starburst (3 axes, 4 pairs = 8 shards, tighter tolerances)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (90°)", origin: { x: cx, y: cy }, angle: Math.PI / 2, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (+30°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 0.52, color: "#4ce0d2" },
+        { id: "axis-3", label: "AXIS III (-30°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - 0.52, color: "#c084fc" }
+      ];
+      return {
+        levelNumber: 8,
+        title: "8 / 10 — Gothic Starburst",
+        roseCenter: { x: cx, y: cy },
