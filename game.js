@@ -1324,3 +1324,103 @@
 
           // Select next unlocked shard
           const next = this.shards.find((s) => !s.locked);
+          if (next) this.selectedShardId = next.id;
+
+          this.checkWinCondition();
+        } else {
+          this.sfx.lockShard();
+          this.showFeedback(
+            `${shard.name} locked! Now align ${partner ? partner.name : "mirrored shard"}.`,
+            "success",
+            2.2
+          );
+          if (partner && !partner.locked) {
+            this.selectedShardId = partner.id;
+          }
+        }
+      } else {
+        // Invalid placement feedback
+        shard.invalidFlash = 1.0;
+        this.screenShake = 6;
+        this.sfx.invalid();
+        const px = Math.round(shard.distToTarget);
+        const deg = Math.round((shard.angleToTarget * 180) / Math.PI);
+        this.showFeedback(
+          `Invalid Placement: ${px}px off target, ${deg}° off angle`,
+          "error",
+          2.0
+        );
+      }
+
+      this.updateHUD();
+    }
+
+    checkWinCondition() {
+      if (this.completedSeams < this.totalSeams) return;
+
+      const spoolBonus = Math.round(this.spoolRemaining * 0.5);
+      this.score += spoolBonus;
+      this.completedLevels.add(this.currentLevelNum);
+
+      if (this.currentLevelNum < TOTAL_LEVELS) {
+        const nextNum = this.currentLevelNum + 1;
+        this.maxUnlockedLevel = Math.max(this.maxUnlockedLevel, nextNum);
+        this.unlockedLevel2 = this.maxUnlockedLevel >= 2;
+        this.carryScore = this.score;
+        this.screenState = "LEVEL_COMPLETE";
+
+        const nextMeta = LEVEL_SUMMARIES[nextNum - 1];
+        this.dom.levelCompleteTitle.textContent = `Level ${this.currentLevelNum} Restored!`;
+        this.dom.levelCompleteDesc.textContent = `Every symmetrical seam gleams in the workshop light. Level ${nextNum} (${nextMeta.fullName}) is now unlocked!`;
+        this.dom.btnNextLevel.textContent = `Start Level ${nextNum}: ${nextMeta.fullName}`;
+        this.dom.btnReplayL1.textContent = `Replay Level ${this.currentLevelNum}`;
+        this.dom.lcScore.textContent = String(this.score);
+        this.dom.lcSeams.textContent = `${this.completedSeams} / ${this.totalSeams}`;
+        this.dom.lcSpool.textContent = `${Math.round(this.spoolRemaining)}`;
+        this.sfx.victory();
+        this.showOverlay("levelComplete");
+      } else {
+        this.screenState = "VICTORY";
+        this.dom.vicScore.textContent = String(this.score);
+        this.dom.vicSeams.textContent = `${this.completedSeams} / ${this.totalSeams}`;
+        this.dom.vicSpool.textContent = `${Math.round(this.spoolRemaining)}`;
+        this.sfx.victory();
+        this.showOverlay("victory");
+      }
+      this.updateHUD();
+    }
+
+    triggerGameOver() {
+      if (this.screenState !== "PLAYING") return;
+      this.spoolRemaining = 0;
+      this.screenState = "GAME_OVER";
+      this.dom.goLevel.textContent = String(this.currentLevelNum);
+      this.dom.goSeams.textContent = `${this.completedSeams} / ${this.totalSeams}`;
+      this.dom.goScore.textContent = String(this.score);
+      this.sfx.gameOver();
+      this.showOverlay("gameOver");
+      this.updateHUD();
+    }
+
+    // =========================================================================
+    // SIMULATION STEP
+    // =========================================================================
+    loop(now) {
+      const rawDt = (now - this.lastFrameTime) / 1000;
+      this.lastFrameTime = now;
+      const dt = Math.min(rawDt, 0.033);
+
+      if (this.screenState === "PLAYING") {
+        this.update(dt);
+      } else {
+        // Keep ambient visual animations subtly alive
+        this.globalTime += dt;
+        this.updateParticles(dt);
+        this.updateTideMotes(dt);
+      }
+
+      this.render();
+      requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    update(dt) {
