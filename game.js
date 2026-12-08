@@ -1974,3 +1974,103 @@
       if (isFlood) {
         wash.addColorStop(0, "rgba(129, 140, 248, 0.09)");
         wash.addColorStop(1, "rgba(56, 189, 248, 0.03)");
+      } else {
+        wash.addColorStop(0, "rgba(56, 189, 248, 0.03)");
+        wash.addColorStop(1, "rgba(56, 189, 248, 0.09)");
+      }
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // Animated current streaks & chevrons
+      ctx.lineCap = "round";
+      for (const m of this.tideMotes) {
+        ctx.strokeStyle = isFlood
+          ? `rgba(165, 180, 252, ${m.alpha})`
+          : `rgba(103, 232, 249, ${m.alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - ux * m.len, m.y - uy * m.len);
+        ctx.stroke();
+      }
+
+      // Corner current direction glyphs
+      const angle = Math.atan2(uy, ux);
+      const glyphSpots = [
+        { x: 118, y: 108 },
+        { x: 1082, y: 108 },
+        { x: 118, y: 612 },
+        { x: 1082, y: 612 }
+      ];
+      for (const gs of glyphSpots) {
+        ctx.save();
+        ctx.translate(gs.x, gs.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = isFlood ? "rgba(129, 140, 248, 0.45)" : "rgba(56, 189, 248, 0.4)";
+        ctx.lineWidth = 2.2;
+        for (let k = -1; k <= 1; k++) {
+          const offset = ((this.globalTime * 22) % 16) + k * 14 - 8;
+          ctx.beginPath();
+          ctx.moveTo(offset - 6, -6);
+          ctx.lineTo(offset + 2, 0);
+          ctx.lineTo(offset - 6, 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    drawRoseWindow(ctx) {
+      const { x: cx, y: cy } = this.level.roseCenter;
+      const R = this.level.roseRadius;
+      const petals = this.level.petals;
+
+      ctx.save();
+
+      // Backlit cathedral glow behind the rose window
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.15);
+      glow.addColorStop(0, "rgba(245, 196, 94, 0.14)");
+      glow.addColorStop(0.55, "rgba(56, 189, 248, 0.08)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer stone/lead casing ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 12, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(8, 14, 26, 0.72)";
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#5c4d35";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(201, 154, 73, 0.7)";
+      ctx.stroke();
+
+      // Inner stained-glass tracery rings
+      [0.36, 0.68, 0.88].forEach((ratio, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * ratio, 0, Math.PI * 2);
+        ctx.lineWidth = idx === 1 ? 2.2 : 1.4;
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
+        ctx.stroke();
+      });
+
+      // Radial gothic petals & mullions
+      for (let i = 0; i < petals; i++) {
+        const a = (i / petals) * Math.PI * 2;
+        const aNext = ((i + 0.5) / petals) * Math.PI * 2;
+
+        // Mullion spoke
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R * 0.16), cy + Math.sin(a) * (R * 0.16));
+        ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.14)";
+        ctx.stroke();
