@@ -623,3 +623,128 @@
         levelNumber: 8,
         title: "8 / 10 — Gothic Starburst",
         roseCenter: { x: cx, y: cy },
+        roseRadius: 274,
+        petals: 16,
+        spoolMax: 1160,
+        posTolerance: 24,
+        rotTolerance: 0.26,
+        hint: "Level 8: Precision Gothic Starburst! Tighten position & angle before Enter.",
+        tide: { cycles: true, cycleDuration: 5.2, ebbForce: { x: 132, y: -38 }, floodForce: { x: -148, y: 42 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 180, y: 250, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1020, y: 250, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 615, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Emerald Kite", axisId: "axis-1", shape: "kite", palette: "emerald",
+            targetA: { x: cx - 125, y: cy - 160, angle: 0.8 },
+            spawnA: { x: 220, y: 135, angle: -0.2 }, spawnB: { x: 980, y: 135, angle: 2.3 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Ruby Lancet", axisId: "axis-2", shape: "lancet", palette: "ruby",
+            targetA: { x: cx - 195, y: cy + 55, angle: -0.1 },
+            spawnA: { x: 170, y: 390, angle: 0.6 }, spawnB: { x: 890, y: 485, angle: -2.0 },
+            bobbinsA: [1, 3], bobbinsB: [2, 3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Sapphire Petal", axisId: "axis-3", shape: "petal", palette: "sapphire",
+            targetA: { x: cx + 110, y: cy + 55, angle: 3.0 },
+            spawnA: { x: 1020, y: 390, angle: 2.2 }, spawnB: { x: 310, y: 495, angle: 0.4 },
+            bobbinsA: [2, 3], bobbinsB: [1, 3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 4, name: "Amethyst Diamond", axisId: "axis-1", shape: "diamond", palette: "amethyst",
+            targetA: { x: cx - 115, y: cy + 155, angle: -1.1 },
+            spawnA: { x: 425, y: 605, angle: -0.3 }, spawnB: { x: 775, y: 605, angle: -2.4 },
+            bobbinsA: [3], bobbinsB: [3], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 9) {
+      // Level 9: Tempest Loom (3 misaligned offset axes, 5 pairs = 10 shards!)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (+14°)", origin: { x: cx - 24, y: cy }, angle: Math.PI / 2 + 0.24, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (-42°)", origin: { x: cx + 24, y: cy }, angle: Math.PI / 2 - 0.73, color: "#4ce0d2" },
+        { id: "axis-3", label: "AXIS III (HORIZ)", origin: { x: cx, y: cy - 18 }, angle: 0.1, color: "#c084fc" }
+      ];
+      return {
+        levelNumber: 9,
+        title: "9 / 10 — Tempest Loom",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 275,
+        petals: 16,
+        spoolMax: 1380,
+        posTolerance: 24,
+        rotTolerance: 0.26,
+        hint: "Level 9: 5 symmetrical seams in a surging tempest! Plan bobbin paths carefully.",
+        tide: { cycles: true, cycleDuration: 4.9, ebbForce: { x: 138, y: 44 }, floodForce: { x: -154, y: -48 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 175, y: 245, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1025, y: 245, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 615, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Sapphire Kite", axisId: "axis-1", shape: "kite", palette: "sapphire",
+            targetA: { x: cx - 155, y: cy - 140, angle: 0.7 },
+            spawnA: { x: 190, y: 130, angle: -0.2 }, spawnB: { x: 960, y: 195, angle: 2.4 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Ruby Petal", axisId: "axis-2", shape: "petal", palette: "ruby",
+            targetA: { x: cx - 185, y: cy + 50, angle: -0.1 },
+            spawnA: { x: 165, y: 380, angle: 0.5 }, spawnB: { x: 940, y: 130, angle: 2.0 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Amber Lancet", axisId: "axis-3", shape: "lancet", palette: "amber",
+            targetA: { x: cx + 165, y: cy + 135, angle: 2.8 },
+            spawnA: { x: 1025, y: 455, angle: 2.2 }, spawnB: { x: 1020, y: 315, angle: -2.4 },
+            bobbinsA: [2, 3], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 4, name: "Emerald Diamond", axisId: "axis-1", shape: "diamond", palette: "emerald",
+            targetA: { x: cx - 100, y: cy + 25, angle: -0.8 },
+            spawnA: { x: 255, y: 575, angle: 0.2 }, spawnB: { x: 775, y: 575, angle: -2.1 },
+            bobbinsA: [1, 3], bobbinsB: [3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 5, name: "Teal Kite", axisId: "axis-2", shape: "kite", palette: "teal",
+            targetA: { x: cx + 10, y: cy + 195, angle: -1.4 },
+            spawnA: { x: 520, y: 605, angle: -0.3 }, spawnB: { x: 430, y: 130, angle: 1.0 },
+            bobbinsA: [3], bobbinsB: [1], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    // Level 10: Grand Cathedral Finale (3 grand oblique axes, 5 pairs = 10 shards, fierce rapid tides)
+    const axes = [
+      { id: "axis-1", label: "AXIS I (+15°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 0.26, color: "#f5c45e" },
+      { id: "axis-2", label: "AXIS II (-45°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - 0.785, color: "#4ce0d2" },
+      { id: "axis-3", label: "AXIS III (+75°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 1.31, color: "#c084fc" }
+    ];
+    return {
+      levelNumber: 10,
+      title: "10 / 10 — Grand Finale",
+      roseCenter: { x: cx, y: cy },
+      roseRadius: 276,
+      petals: 18,
+      spoolMax: 1450,
+      posTolerance: 24,
+      rotTolerance: 0.25,
+      hint: "Final Stage: Restore the 18-petal Grand Rose Window before your spool runs dry!",
+      tide: { cycles: true, cycleDuration: 4.6, ebbForce: { x: 145, y: -45 }, floodForce: { x: -160, y: 50 } },
+      axes,
+      bobbins: [
+        { id: 1, label: "Bobbin 1", x: 175, y: 245, radius: 22, color: "#f5c45e" },
+        { id: 2, label: "Bobbin 2", x: 1025, y: 245, radius: 22, color: "#4ce0d2" },
+        { id: 3, label: "Bobbin 3", x: 600, y: 615, radius: 22, color: "#c084fc" }
