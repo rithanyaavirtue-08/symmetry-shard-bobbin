@@ -973,3 +973,103 @@
         if (pairShards.length === 2) {
           this.seams.push({
             pairId,
+            shardAId: pairShards[0].id,
+            shardBId: pairShards[1].id,
+            axisId: pairShards[0].axisId,
+            completed: false,
+            glowTimer: 0
+          });
+        }
+      }
+      this.totalSeams = this.seams.length;
+
+      // Reset Selection & Tide
+      this.selectedShardId = this.shards[0] ? this.shards[0].id : null;
+      this.activeBobbinId = this.bobbins[0] ? this.bobbins[0].id : 1;
+      this.controlFocus = "BOBBIN";
+      this.keys.clear();
+      this.reelBurstTimer = 0;
+      this.pointer.down = false;
+      this.pointer.dragShardId = null;
+      this.pointer.dragBobbinId = null;
+      this.particles = [];
+
+      this.tideState = "EBB";
+      this.tideTimer = 0;
+      this.currentForce = { ...this.level.tide.ebbForce };
+      this.screenShake = 0;
+      this.hideFeedback();
+      this.updateHUD();
+    }
+
+    // =========================================================================
+    // INPUT & UI EVENTS
+    // =========================================================================
+    bindEvents() {
+      window.addEventListener("keydown", (e) => this.handleKeyDown(e));
+      window.addEventListener("keyup", (e) => this.handleKeyUp(e));
+
+      this.canvas.addEventListener("mousedown", (e) => this.handlePointerDown(e));
+      window.addEventListener("mousemove", (e) => this.handlePointerMove(e));
+      window.addEventListener("mouseup", () => this.handlePointerUp());
+
+      // Touch support for responsive play
+      this.canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          this.handlePointerDown(e.touches[0]);
+        }
+      }, { passive: false });
+      window.addEventListener("touchmove", (e) => {
+        if (this.pointer.down && e.touches.length > 0) {
+          e.preventDefault();
+          this.handlePointerMove(e.touches[0]);
+        }
+      }, { passive: false });
+      window.addEventListener("touchend", () => this.handlePointerUp());
+
+      // HUD & Modal Buttons
+      this.dom.btnStartGame.addEventListener("click", () => {
+        this.sfx.ensure();
+        this.startLevel(1, true);
+      });
+      this.dom.btnStartL2.addEventListener("click", () => {
+        if (this.maxUnlockedLevel < 2) return;
+        this.sfx.ensure();
+        this.startLevel(this.maxUnlockedLevel, false);
+      });
+      this.dom.btnPause.addEventListener("click", () => this.togglePause());
+      this.dom.btnResume.addEventListener("click", () => this.togglePause());
+      this.dom.btnRestart.addEventListener("click", () => this.restartCurrentLevel());
+      this.dom.btnPauseRestart.addEventListener("click", () => this.restartCurrentLevel());
+      this.dom.btnPauseMenu.addEventListener("click", () => this.returnToMenu());
+      this.dom.btnNextLevel.addEventListener("click", () => {
+        const nextNum = Math.min(TOTAL_LEVELS, this.currentLevelNum + 1);
+        this.carryScore = this.score;
+        this.startLevel(nextNum, false);
+      });
+      this.dom.btnReplayL1.addEventListener("click", () => {
+        this.startLevel(this.currentLevelNum, this.currentLevelNum === 1);
+      });
+      this.dom.btnLcMenu.addEventListener("click", () => this.returnToMenu());
+      this.dom.btnGameOverRestart.addEventListener("click", () => this.restartCurrentLevel());
+      this.dom.btnGameOverMenu.addEventListener("click", () => this.returnToMenu());
+      this.dom.btnVictoryReplay.addEventListener("click", () => this.startLevel(1, true));
+      this.dom.btnVictoryL2.addEventListener("click", () => this.startLevel(TOTAL_LEVELS, false));
+    }
+
+    returnToMenu() {
+      this.loadLevel(1, true);
+      this.screenState = "START";
+      this.showOverlay("start");
+    }
+
+    startLevel(levelNum, resetCarry) {
+      this.loadLevel(levelNum, resetCarry);
+      this.screenState = "PLAYING";
+      this.showOverlay(null);
+      this.showFeedback(this.level.hint, "info", 3.4);
+    }
+
+    restartCurrentLevel() {
+      this.loadLevel(this.currentLevelNum, this.currentLevelNum === 1);
