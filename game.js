@@ -148,3 +148,78 @@
       { x: 38, y: 0 },
       { x: 10, y: 15 },
       { x: -30, y: 12 },
+      { x: -22, y: 0 },
+      { x: -30, y: -12 },
+      { x: 10, y: -15 }
+    ],
+    petal: [
+      { x: 36, y: 0 },
+      { x: 14, y: 19 },
+      { x: -16, y: 16 },
+      { x: -32, y: 0 },
+      { x: -16, y: -16 },
+      { x: 14, y: -19 }
+    ],
+    diamond: [
+      { x: 32, y: 0 },
+      { x: 0, y: 22 },
+      { x: -32, y: 0 },
+      { x: 0, y: -22 }
+    ]
+  };
+
+  const GLASS_COLORS = {
+    sapphire: { light: "#7dd3fc", mid: "#0284c7", dark: "#1e3a8a", glow: "rgba(56, 189, 248, 0.65)" },
+    amber: { light: "#fde68a", mid: "#f59e0b", dark: "#92400e", glow: "rgba(251, 191, 36, 0.65)" },
+    emerald: { light: "#6ee7b7", mid: "#10b981", dark: "#065f46", glow: "rgba(52, 211, 153, 0.65)" },
+    ruby: { light: "#fda4af", mid: "#e11d48", dark: "#881337", glow: "rgba(251, 113, 133, 0.65)" },
+    amethyst: { light: "#e9d5ff", mid: "#a855f7", dark: "#581c87", glow: "rgba(192, 132, 252, 0.65)" },
+    teal: { light: "#99f6e4", mid: "#0d9488", dark: "#134e4a", glow: "rgba(45, 212, 191, 0.65)" }
+  };
+
+  // =========================================================================
+  // LEVEL DEFINITIONS (10 PROGRESSIVE LEVELS)
+  // =========================================================================
+  const TOTAL_LEVELS = 10;
+
+  const LEVEL_SUMMARIES = [
+    { num: 1, shortName: "Training", fullName: "Rose Window Training" },
+    { num: 2, shortName: "Tidal Challenge", fullName: "Tidal Symmetry Challenge" },
+    { num: 3, shortName: "Twin Lanterns", fullName: "Twin Lanterns" },
+    { num: 4, shortName: "Sapphire Crown", fullName: "Sapphire Crown" },
+    { num: 5, shortName: "Drifting Mullions", fullName: "Drifting Mullions" },
+    { num: 6, shortName: "Tri-Axis Prism", fullName: "Tri-Axis Prism" },
+    { num: 7, shortName: "Storm Breakwater", fullName: "Storm Breakwater" },
+    { num: 8, shortName: "Gothic Starburst", fullName: "Gothic Starburst" },
+    { num: 9, shortName: "Tempest Loom", fullName: "Tempest Loom" },
+    { num: 10, shortName: "Grand Finale", fullName: "Grand Cathedral Finale" }
+  ];
+
+  function buildSymmetricPairs(axes, pairSpecs) {
+    const shards = [];
+    for (const spec of pairSpecs) {
+      const axis = axes.find((a) => a.id === spec.axisId);
+      const targetB = {
+        ...reflectPointAcrossAxis(spec.targetA, axis.origin, axis.angle),
+        angle: reflectAngleAcrossAxis(spec.targetA.angle, axis.angle)
+      };
+      const restLen = spec.restLength || 130;
+      const maxLen = spec.maxLength || 215;
+
+      shards.push({
+        id: `${spec.pairId}A`,
+        name: `${spec.name} A`,
+        pairId: spec.pairId,
+        partnerId: `${spec.pairId}B`,
+        axisId: spec.axisId,
+        shape: spec.shape,
+        palette: spec.palette,
+        x: spec.spawnA.x,
+        y: spec.spawnA.y,
+        angle: spec.spawnA.angle,
+        target: spec.targetA,
+        bobbinIds: spec.bobbinsA,
+        restLength: spec.bobbinsA.length > 1 ? restLen + 18 : restLen,
+        maxLength: spec.bobbinsA.length > 1 ? maxLen + 22 : maxLen
+      });
+
