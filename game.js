@@ -2274,3 +2274,103 @@
         ctx.lineTo(b2.x, b2.y);
         ctx.stroke();
         ctx.restore();
+      }
+    }
+
+    drawShardThreads(ctx) {
+      for (const th of this.threads) {
+        const b = this.bobbins.find((bob) => bob.id === th.bobbinId);
+        const s = this.shards.find((sh) => sh.id === th.shardId);
+        if (!b || !s) continue;
+
+        ctx.save();
+        if (s.locked) {
+          ctx.strokeStyle = "rgba(245, 196, 94, 0.2)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+
+        // Color transitions from aqua (slack) -> gold (taut) -> coral (max tether!)
+        const t = th.tension;
+        let strokeColor = "rgba(76, 224, 210, 0.72)";
+        if (b.reeling) {
+          strokeColor = "#fde68a";
+        } else if (t > 0.92) {
+          strokeColor = "#f87171";
+        } else if (t > 0.45) {
+          strokeColor = "#fbbf24";
+        }
+
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = b.reeling ? 3.2 : 1.8 + t * 1.4;
+        if (b.reeling || t > 0.85) {
+          ctx.shadowColor = strokeColor;
+          ctx.shadowBlur = 10;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        if (t < 0.15 && !b.reeling) {
+          // Gentle slack catenary sag
+          const midX = (b.x + s.x) * 0.5;
+          const midY = (b.y + s.y) * 0.5 + 16;
+          ctx.quadraticCurveTo(midX, midY, s.x, s.y);
+        } else {
+          ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    drawShards(ctx) {
+      const ordered = [...this.shards].sort((a, b) => Number(b.locked) - Number(a.locked));
+      for (const s of ordered) {
+        const pal = GLASS_COLORS[s.palette];
+        const poly = SHARD_SHAPES[s.shape];
+        const isSelected = s.id === this.selectedShardId;
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+
+        // Selection or alignment aura
+        if (isSelected || s.isNearTarget || s.invalidFlash > 0 || s.lockFlash > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, s.radius + 9, 0, Math.PI * 2);
+          if (s.invalidFlash > 0) {
+            ctx.strokeStyle = `rgba(248, 113, 113, ${s.invalidFlash})`;
+            ctx.lineWidth = 4;
+          } else if (s.isNearTarget) {
+            ctx.strokeStyle = "#fde68a";
+            ctx.lineWidth = 3.2;
+          } else if (s.lockFlash > 0) {
+            ctx.strokeStyle = `rgba(52, 211, 153, ${s.lockFlash})`;
+            ctx.lineWidth = 4;
+          } else {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([4, 4]);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Translucent Stained-Glass Gradient Body
+        const grad = ctx.createLinearGradient(-28, -22, 32, 22);
+        grad.addColorStop(0, pal.light);
+        grad.addColorStop(0.5, pal.mid);
+        grad.addColorStop(1, pal.dark);
+
+        ctx.beginPath();
+        poly.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+
+        ctx.shadowColor = s.locked ? "#fde68a" : pal.glow;
+        ctx.shadowBlur = s.locked ? 16 : isSelected ? 14 : 7;
