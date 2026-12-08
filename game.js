@@ -1424,3 +1424,103 @@
     }
 
     update(dt) {
+      this.globalTime += dt;
+      if (this.feedbackTimer > 0) {
+        this.feedbackTimer -= dt;
+        if (this.feedbackTimer <= 0) this.hideFeedback();
+      }
+      if (this.screenShake > 0) {
+        this.screenShake = Math.max(0, this.screenShake - dt * 24);
+      }
+      if (this.reelBurstTimer > 0) {
+        this.reelBurstTimer = Math.max(0, this.reelBurstTimer - dt);
+      }
+
+      this.updateTide(dt);
+      this.updateControlsAndBobbins(dt);
+      this.updateShardsAndThreads(dt);
+      this.resolveShardCollisions();
+      this.updateParticles(dt);
+      this.updateTideMotes(dt);
+
+      // Evaluate symmetry status for all shards
+      for (const s of this.shards) {
+        this.evaluateShardAlignment(s);
+        if (s.invalidFlash > 0) s.invalidFlash = Math.max(0, s.invalidFlash - dt * 2.2);
+        if (s.lockFlash > 0) s.lockFlash = Math.max(0, s.lockFlash - dt * 1.4);
+      }
+
+      for (const sm of this.seams) {
+        if (sm.glowTimer > 0) sm.glowTimer = Math.max(0, sm.glowTimer - dt * 0.8);
+      }
+
+      if (this.spoolRemaining <= 0 && this.completedSeams < this.totalSeams) {
+        this.triggerGameOver();
+        return;
+      }
+
+      this.updateHUD();
+    }
+
+    updateTide(dt) {
+      const cfg = this.level.tide;
+      if (!cfg.cycles) {
+        this.tideState = "EBB";
+        this.currentForce = { ...cfg.ebbForce };
+        return;
+      }
+
+      this.tideTimer += dt;
+      if (this.tideTimer >= cfg.cycleDuration) {
+        this.tideTimer -= cfg.cycleDuration;
+        this.tideState = this.tideState === "EBB" ? "FLOOD" : "EBB";
+        this.sfx.tideShift(this.tideState === "FLOOD");
+        this.showFeedback(
+          this.tideState === "FLOOD"
+            ? "Tide Reversed: FLOOD Surge Pushing Northwest!"
+            : "Tide Reversed: EBB Current Flowing Southeast!",
+          "info",
+          2.0
+        );
+      }
+
+      const targetForce = this.tideState === "EBB" ? cfg.ebbForce : cfg.floodForce;
+      // Smooth wave oscillation + transition blend
+      const wave = 1 + 0.14 * Math.sin(this.globalTime * 2.2);
+      this.currentForce.x = lerp(this.currentForce.x, targetForce.x * wave, dt * 3.5);
+      this.currentForce.y = lerp(this.currentForce.y, targetForce.y * wave, dt * 3.5);
+    }
+
+    updateControlsAndBobbins(dt) {
+      const activeBobbin = this.getActiveBobbin();
+      const selectedShard = this.getSelectedShard();
+
+      // Input directional vector (WASD + Up/Down Arrows, plus Left/Right Arrows if Bobbin focus?
+      // Wait: Left/Right Arrows rotate selected shard per spec, while WASD moves in all 4 directions!)
+      let moveX = 0;
+      let moveY = 0;
+      if (this.keys.has("KeyA")) moveX -= 1;
+      if (this.keys.has("KeyD")) moveX += 1;
+      if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) moveY -= 1;
+      if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) moveY += 1;
+
+      const mag = Math.hypot(moveX, moveY);
+      if (mag > 0) {
+        moveX /= mag;
+        moveY /= mag;
+      }
+
+      // Rotate selected shard with Left / Right Arrow (and Q / E convenience)
+      let rotDir = 0;
+      if (this.keys.has("ArrowLeft") || this.keys.has("KeyQ")) rotDir -= 1;
+      if (this.keys.has("ArrowRight") || this.keys.has("KeyE")) rotDir += 1;
+
+      if (selectedShard && !selectedShard.locked && rotDir !== 0) {
+        selectedShard.angVel += rotDir * 7.8 * dt;
+      }
+
+      // Determine active bobbin reeling state (Space held or burst)
+      const isReeling = this.keys.has("Space") || this.reelBurstTimer > 0;
+      for (const b of this.bobbins) {
+        b.reeling = isReeling && activeBobbin && b.id === activeBobbin.id;
+      }
