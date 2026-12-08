@@ -748,3 +748,128 @@
         { id: 1, label: "Bobbin 1", x: 175, y: 245, radius: 22, color: "#f5c45e" },
         { id: 2, label: "Bobbin 2", x: 1025, y: 245, radius: 22, color: "#4ce0d2" },
         { id: 3, label: "Bobbin 3", x: 600, y: 615, radius: 22, color: "#c084fc" }
+      ],
+      bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+      shards: buildSymmetricPairs(axes, [
+        {
+          pairId: 1, name: "Amber Lancet", axisId: "axis-1", shape: "lancet", palette: "amber",
+          targetA: { x: cx - 155, y: cy - 145, angle: 0.65 },
+          spawnA: { x: 180, y: 130, angle: -0.2 }, spawnB: { x: 960, y: 190, angle: 2.4 },
+          bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+        },
+        {
+          pairId: 2, name: "Sapphire Petal", axisId: "axis-2", shape: "petal", palette: "sapphire",
+          targetA: { x: cx - 205, y: cy + 55, angle: -0.2 },
+          spawnA: { x: 170, y: 405, angle: 0.5 }, spawnB: { x: 895, y: 135, angle: 2.0 },
+          bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+        },
+        {
+          pairId: 3, name: "Ruby Kite", axisId: "axis-3", shape: "kite", palette: "ruby",
+          targetA: { x: cx - 25, y: cy - 210, angle: 1.2 },
+          spawnA: { x: 450, y: 125, angle: 0.1 }, spawnB: { x: 650, y: 585, angle: -1.5 },
+          bobbinsA: [1], bobbinsB: [3], restLength: 125, maxLength: 205
+        },
+        {
+          pairId: 4, name: "Emerald Diamond", axisId: "axis-1", shape: "diamond", palette: "emerald",
+          targetA: { x: cx - 85, y: cy + 45, angle: -0.9 },
+          spawnA: { x: 265, y: 580, angle: 0.2 }, spawnB: { x: 810, y: 575, angle: -2.1 },
+          bobbinsA: [1, 3], bobbinsB: [2, 3], restLength: 125, maxLength: 205
+        },
+        {
+          pairId: 5, name: "Amethyst Lancet", axisId: "axis-3", shape: "lancet", palette: "amethyst",
+          targetA: { x: cx + 115, y: cy - 70, angle: 2.75 },
+          spawnA: { x: 1020, y: 455, angle: 2.1 }, spawnB: { x: 1015, y: 315, angle: -2.4 },
+          bobbinsA: [2, 3], bobbinsB: [2], restLength: 125, maxLength: 205
+        }
+      ])
+    };
+  }
+
+  // =========================================================================
+  // MAIN GAME ENGINE
+  // =========================================================================
+  class SymmetryShardGame {
+    constructor() {
+      this.canvas = document.getElementById("game-canvas");
+      this.ctx = this.canvas.getContext("2d");
+      this.sfx = new SoundFX();
+
+      // DOM References
+      this.dom = {
+        hudLevel: document.getElementById("hud-level"),
+        hudScore: document.getElementById("hud-score"),
+        hudSeams: document.getElementById("hud-seams"),
+        hudSpoolText: document.getElementById("hud-spool-text"),
+        hudSpoolBar: document.getElementById("hud-spool-bar"),
+        tideBadge: document.getElementById("tide-indicator"),
+        tideArrow: document.getElementById("tide-arrow"),
+        hudTide: document.getElementById("hud-tide"),
+        hudTideBar: document.getElementById("hud-tide-bar"),
+        hudShard: document.getElementById("hud-shard"),
+        hudBobbin: document.getElementById("hud-bobbin"),
+        hudFocus: document.getElementById("hud-focus"),
+        hudSymmetry: document.getElementById("hud-symmetry"),
+        feedback: document.getElementById("feedback-banner"),
+        btnPause: document.getElementById("btn-pause"),
+        btnRestart: document.getElementById("btn-restart"),
+        overlays: {
+          start: document.getElementById("overlay-start"),
+          pause: document.getElementById("overlay-pause"),
+          levelComplete: document.getElementById("overlay-level-complete"),
+          gameOver: document.getElementById("overlay-gameover"),
+          victory: document.getElementById("overlay-victory")
+        },
+        btnStartGame: document.getElementById("btn-start-game"),
+        btnStartL2: document.getElementById("btn-start-level2"),
+        levelSelectGrid: document.getElementById("level-select-grid"),
+        btnResume: document.getElementById("btn-resume"),
+        btnPauseRestart: document.getElementById("btn-pause-restart"),
+        btnPauseMenu: document.getElementById("btn-pause-menu"),
+        btnNextLevel: document.getElementById("btn-next-level"),
+        btnReplayL1: document.getElementById("btn-replay-l1"),
+        btnLcMenu: document.getElementById("btn-lc-menu"),
+        levelCompleteTitle: document.getElementById("level-complete-title"),
+        levelCompleteDesc: document.getElementById("level-complete-desc"),
+        btnGameOverRestart: document.getElementById("btn-gameover-restart"),
+        btnGameOverMenu: document.getElementById("btn-gameover-menu"),
+        btnVictoryReplay: document.getElementById("btn-victory-replay"),
+        btnVictoryL2: document.getElementById("btn-victory-l2"),
+        lcScore: document.getElementById("lc-score"),
+        lcSeams: document.getElementById("lc-seams"),
+        lcSpool: document.getElementById("lc-spool"),
+        goLevel: document.getElementById("go-level"),
+        goSeams: document.getElementById("go-seams"),
+        goScore: document.getElementById("go-score"),
+        vicScore: document.getElementById("vic-score"),
+        vicSeams: document.getElementById("vic-seams"),
+        vicSpool: document.getElementById("vic-spool")
+      };
+
+      // Persistent Progression across 10 levels
+      this.maxUnlockedLevel = 1;
+      this.unlockedLevel2 = false;
+      this.completedLevels = new Set();
+      this.carryScore = 0;
+
+      // Runtime State
+      this.screenState = "START"; // START | PLAYING | PAUSED | LEVEL_COMPLETE | GAME_OVER | VICTORY
+      this.currentLevelNum = 1;
+      this.level = null;
+      this.score = 0;
+      this.spoolRemaining = 0;
+      this.completedSeams = 0;
+      this.totalSeams = 0;
+      this.seams = []; // { pairId, shardAId, shardBId, axisId, completed, glowTimer }
+
+      this.bobbins = [];
+      this.shards = [];
+      this.threads = [];
+      this.particles = [];
+      this.tideMotes = [];
+
+      // Selection & Input State
+      this.selectedShardId = null;
+      this.activeBobbinId = 1;
+      this.controlFocus = "BOBBIN"; // BOBBIN | SHARD
+      this.keys = new Set();
+      this.reelBurstTimer = 0;
