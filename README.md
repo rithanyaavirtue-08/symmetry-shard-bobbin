@@ -15,3 +15,12 @@ A 2D HTML5 Canvas physics puzzle game set in a stained-glass cathedral workshop 
 - **Space**: Activate bobbin reel pull
 - **Enter**: Confirm & lock shard alignment
 - **P / R**: Pause / Restart level
+
+## Running Locally
+Serve the repository folder over HTTP and open `index.html`:
+
+```bash
+python -m http.server 8766 --bind 127.0.0.1
+```
+
+Then visit `http://127.0.0.1:8766/`.
