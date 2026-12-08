@@ -1198,3 +1198,129 @@
       const code = e.code;
 
       if (
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code) &&
+        this.screenState === "PLAYING"
+      ) {
+        e.preventDefault();
+      }
+
+      if (code === "KeyP") {
+        if (this.screenState === "PLAYING" || this.screenState === "PAUSED") {
+          this.togglePause();
+        }
+        return;
+      }
+
+      if (code === "KeyR") {
+        if (this.screenState !== "START") {
+          this.restartCurrentLevel();
+        }
+        return;
+      }
+
+      if (this.screenState !== "PLAYING") return;
+      this.sfx.ensure();
+
+      this.keys.add(code);
+
+      // Select Bobbin Nodes 1 / 2 / 3
+      if (code === "Digit1" || code === "Digit2" || code === "Digit3") {
+        const num = Number(code.replace("Digit", ""));
+        if (this.bobbins.some((b) => b.id === num)) {
+          this.activeBobbinId = num;
+          this.controlFocus = "BOBBIN";
+          this.sfx.select();
+          this.updateHUD();
+        }
+      }
+
+      // Space activates bobbin movement burst + hold
+      if (code === "Space") {
+        this.reelBurstTimer = 0.45;
+      }
+
+      // Tab cycles unlocked shards conveniently
+      if (code === "Tab") {
+        e.preventDefault();
+        const unlocked = this.shards.filter((s) => !s.locked);
+        if (unlocked.length > 0) {
+          const idx = unlocked.findIndex((s) => s.id === this.selectedShardId);
+          const next = unlocked[(idx + 1) % unlocked.length];
+          this.selectedShardId = next.id;
+          this.controlFocus = "SHARD";
+          this.sfx.select();
+          this.updateHUD();
+        }
+      }
+
+      // Enter confirms shard alignment
+      if (code === "Enter") {
+        e.preventDefault();
+        this.attemptConfirmAlignment();
+      }
+    }
+
+    handleKeyUp(e) {
+      this.keys.delete(e.code);
+    }
+
+    // =========================================================================
+    // ALIGNMENT CONFIRMATION & SEAM COMPLETION
+    // =========================================================================
+    attemptConfirmAlignment() {
+      const shard = this.getSelectedShard();
+      if (!shard) return;
+
+      if (shard.locked) {
+        const nextUnlocked = this.shards.find((s) => !s.locked);
+        if (nextUnlocked) {
+          this.selectedShardId = nextUnlocked.id;
+          this.updateHUD();
+        }
+        return;
+      }
+
+      this.evaluateShardAlignment(shard);
+
+      if (shard.isNearTarget) {
+        // Lock shard cleanly into rose window lead came
+        shard.locked = true;
+        shard.x = shard.target.x;
+        shard.y = shard.target.y;
+        shard.angle = shard.target.angle;
+        shard.vx = 0;
+        shard.vy = 0;
+        shard.angVel = 0;
+        shard.lockFlash = 1.0;
+
+        this.score += 120;
+        this.spawnSparkles(shard.x, shard.y, GLASS_COLORS[shard.palette].light, 18);
+
+        // Check partner seam completion
+        const partner = this.shards.find((s) => s.id === shard.partnerId);
+        const seam = this.seams.find((sm) => sm.pairId === shard.pairId);
+
+        if (partner && partner.locked && seam && !seam.completed) {
+          seam.completed = true;
+          seam.glowTimer = 1.0;
+          this.completedSeams += 1;
+          this.score += 250;
+          this.sfx.seamComplete();
+
+          const axis = this.level.axes.find((a) => a.id === seam.axisId);
+          if (axis) {
+            const mid = {
+              x: (shard.x + partner.x) * 0.5,
+              y: (shard.y + partner.y) * 0.5
+            };
+            this.spawnSparkles(mid.x, mid.y, "#fde68a", 28);
+          }
+
+          this.showFeedback(
+            `Symmetrical Seam ${this.completedSeams} / ${this.totalSeams} Restored! (+370 pts)`,
+            "success",
+            2.4
+          );
+
+          // Select next unlocked shard
+          const next = this.shards.find((s) => !s.locked);
