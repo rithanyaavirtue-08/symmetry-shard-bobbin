@@ -1624,3 +1624,103 @@
         for (const th of attachedThreads) {
           const b = this.bobbins.find((bob) => bob.id === th.bobbinId);
           if (!b) continue;
+
+          const dx = b.x - s.x;
+          const dy = b.y - s.y;
+          const d = Math.hypot(dx, dy);
+          th.currentLength = d;
+
+          const ux = d > 0.001 ? dx / d : 0;
+          const uy = d > 0.001 ? dy / d : 0;
+
+          // Effective rest length shortens when the connected bobbin is actively reeling!
+          const effectiveRest = b.reeling ? th.restLength * 0.42 : th.restLength;
+
+          if (d > effectiveRest) {
+            const stretch = d - effectiveRest;
+            const springK = b.reeling ? 6.2 : 3.9;
+            let tensionForce = stretch * springK;
+
+            // Strong elastic tether barrier beyond maxLength so player MUST position bobbins
+            if (d > th.maxLength) {
+              const over = d - th.maxLength;
+              tensionForce += over * 13.5;
+            }
+
+            fx += ux * tensionForce;
+            fy += uy * tensionForce;
+            th.tension = clamp((d - effectiveRest) / Math.max(1, th.maxLength - effectiveRest), 0, 1.4);
+          } else {
+            th.tension = 0;
+          }
+
+          // Active bobbin reel impulse along thread
+          if (b.reeling && d > 28) {
+            const reelPull = 330;
+            fx += ux * reelPull;
+            fy += uy * reelPull;
+            th.tension = Math.max(th.tension, 0.72);
+          }
+        }
+
+        // Integrate velocity & angular velocity with glass-in-water damping
+        s.vx = (s.vx + fx * dt) * Math.exp(-3.1 * dt);
+        s.vy = (s.vy + fy * dt) * Math.exp(-3.1 * dt);
+        s.angVel *= Math.exp(-7.5 * dt);
+
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.angle = normalizeAngle(s.angle + s.angVel * dt);
+
+        // Boundary collision detection
+        const minX = PLAYFIELD.minX + s.radius;
+        const maxX = PLAYFIELD.maxX - s.radius;
+        const minY = PLAYFIELD.minY + s.radius;
+        const maxY = PLAYFIELD.maxY - s.radius;
+
+        if (s.x < minX) {
+          s.x = minX;
+          s.vx = Math.abs(s.vx) * 0.5;
+        } else if (s.x > maxX) {
+          s.x = maxX;
+          s.vx = -Math.abs(s.vx) * 0.5;
+        }
+        if (s.y < minY) {
+          s.y = minY;
+          s.vy = Math.abs(s.vy) * 0.5;
+        } else if (s.y > maxY) {
+          s.y = maxY;
+          s.vy = -Math.abs(s.vy) * 0.5;
+        }
+      }
+
+      // Update thread length telemetry even for locked shards
+      for (const th of this.threads) {
+        const s = this.shards.find((sh) => sh.id === th.shardId);
+        const b = this.bobbins.find((bob) => bob.id === th.bobbinId);
+        if (s && b) {
+          th.currentLength = dist(s, b);
+          if (s.locked) th.tension = 0.18;
+        }
+      }
+    }
+
+    resolveShardCollisions() {
+      for (let i = 0; i < this.shards.length; i++) {
+        for (let j = i + 1; j < this.shards.length; j++) {
+          const a = this.shards[i];
+          const b = this.shards[j];
+          // Locked shards sit recessed inside the window frame; collide loose shards against each other
+          if (a.locked || b.locked) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius - 4;
+
+          if (d < minDist && d > 0.001) {
+            const nx = dx / d;
+            const ny = dy / d;
+            const overlap = minDist - d;
+
+            a.x -= nx * overlap * 0.5;
