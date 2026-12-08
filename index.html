@@ -55,3 +55,33 @@
       </div>
     </header>
 
+    <!-- Main Playfield Container -->
+    <main id="canvas-stage">
+      <canvas id="game-canvas" width="1200" height="720"></canvas>
+
+      <!-- Feedback Toast Banner -->
+      <div id="feedback-banner" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- Start Screen Overlay -->
+      <section id="overlay-start" class="overlay active">
+        <div class="modal-card modal-start">
+          <div class="rose-crest" aria-hidden="true">✦</div>
+          <h1>SYMMETRY-SHARD BOBBIN</h1>
+          <p class="subtitle">Stained-Glass Rose Window Physics Puzzle</p>
+          <p class="lore">
+            Ocean tides surge beneath the cathedral workshop. Steer mechanical thread bobbins, balance elastic tension,
+            and align luminous glass shards across each symmetry axis before your spool runs dry.
+          </p>
+
+          <div class="controls-panel">
+            <h2>Workshop Controls</h2>
+            <div class="controls-grid">
+              <div class="control-item"><kbd>Mouse Click</kbd><span>Select a glass shard or bobbin</span></div>
+              <div class="control-item"><kbd>Mouse Drag</kbd><span>Tug shard (constrained by thread)</span></div>
+              <div class="control-item"><kbd>WASD</kbd> / <kbd>Arrows</kbd><span>Move active bobbin or selected shard</span></div>
+              <div class="control-item"><kbd>←</kbd> / <kbd>→</kbd> (or <kbd>Q</kbd>/<kbd>E</kbd>)<span>Rotate selected shard</span></div>
+              <div class="control-item"><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd><span>Select bobbin node 1, 2, or 3</span></div>
+              <div class="control-item"><kbd>Space</kbd><span>Activate bobbin reel pull</span></div>
+              <div class="control-item"><kbd>Enter</kbd><span>Confirm &amp; lock shard alignment</span></div>
+              <div class="control-item"><kbd>R</kbd> / <kbd>P</kbd><span>Restart level / Pause game</span></div>
+            </div>
