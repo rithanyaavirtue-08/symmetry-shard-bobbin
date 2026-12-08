@@ -2174,3 +2174,103 @@
           ctx.lineWidth = 1.2;
           ctx.setLineDash([3, 5]);
         }
+
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Orientation tip marker inside target slot
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x - 4, 0);
+        ctx.lineTo(poly[0].x - 16, -6);
+        ctx.lineTo(poly[0].x - 16, 6);
+        ctx.closePath();
+        ctx.fillStyle = s.isNearTarget ? "#fde68a" : isSelected ? pal.light : "rgba(255,255,255,0.28)";
+        ctx.fill();
+
+        ctx.restore();
+
+        // Draw target label / readiness badge for selected shard
+        if (isSelected) {
+          ctx.save();
+          ctx.font = "700 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          if (s.isNearTarget) {
+            ctx.fillStyle = "#fde68a";
+            ctx.fillText("ALIGNED — PRESS ENTER", s.target.x, s.target.y - 34);
+          } else {
+            ctx.fillStyle = pal.light;
+            ctx.fillText(`TARGET ${s.id}`, s.target.x, s.target.y - 32);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Live Mirror Reflection Ghost across Symmetry Axis when dragging/moving selected shard
+      if (selShard && !selShard.locked) {
+        const axis = this.level.axes.find((a) => a.id === selShard.axisId);
+        if (axis) {
+          const mirrorPos = reflectPointAcrossAxis(selShard, axis.origin, axis.angle);
+          const mirrorAng = reflectAngleAcrossAxis(selShard.angle, axis.angle);
+          ctx.save();
+          ctx.translate(mirrorPos.x, mirrorPos.y);
+          ctx.rotate(mirrorAng);
+          const poly = SHARD_SHAPES[selShard.shape];
+          ctx.beginPath();
+          poly.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(245, 196, 94, 0.32)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    drawSeams(ctx) {
+      for (const sm of this.seams) {
+        if (!sm.completed) continue;
+        const a = this.shards.find((s) => s.id === sm.shardAId);
+        const b = this.shards.find((s) => s.id === sm.shardBId);
+        const axis = this.level.axes.find((ax) => ax.id === sm.axisId);
+        if (!a || !b || !axis) continue;
+
+        // Compute intersection midpoint on symmetry axis for elegant glowing arc
+        const mid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
+        const pulse = 0.65 + 0.35 * Math.sin(this.globalTime * 4 + sm.pairId);
+
+        ctx.save();
+        ctx.shadowColor = "#fde68a";
+        ctx.shadowBlur = 16 + sm.glowTimer * 20;
+        ctx.strokeStyle = `rgba(253, 230, 138, ${0.7 + pulse * 0.3})`;
+        ctx.lineWidth = 3.5 + sm.glowTimer * 3;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mid.x, mid.y - 18, b.x, b.y);
+        ctx.stroke();
+
+        // Soldered symmetry node on axis
+        ctx.beginPath();
+        ctx.arc(mid.x, mid.y, 6 + sm.glowTimer * 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#fffbeb";
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    drawBridgeThreads(ctx) {
+      for (const [id1, id2] of this.level.bridgeThreads) {
+        const b1 = this.bobbins.find((b) => b.id === id1);
+        const b2 = this.bobbins.find((b) => b.id === id2);
+        if (!b1 || !b2) continue;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 197, 255, 0.22)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(b1.x, b1.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.stroke();
+        ctx.restore();
