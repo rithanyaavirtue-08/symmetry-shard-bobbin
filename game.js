@@ -2374,3 +2374,128 @@
 
         ctx.shadowColor = s.locked ? "#fde68a" : pal.glow;
         ctx.shadowBlur = s.locked ? 16 : isSelected ? 14 : 7;
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = s.locked ? 0.94 : 0.84;
+        ctx.fill();
+
+        // Lead came border
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = s.locked ? 3 : 2.2;
+        ctx.strokeStyle = s.locked ? "#fde68a" : "#0f172a";
+        ctx.stroke();
+
+        // Internal stained-glass facet lines + golden directional tip chevron
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x * 0.75, 0);
+        ctx.lineTo(-14, 0);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x - 3, 0);
+        ctx.lineTo(poly[0].x - 14, -5);
+        ctx.lineTo(poly[0].x - 14, 5);
+        ctx.closePath();
+        ctx.fillStyle = "#fef3c7";
+        ctx.fill();
+
+        ctx.restore();
+
+        // Upright ID tag
+        ctx.save();
+        ctx.font = "700 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = s.locked ? "#fde68a" : "#e2e8f0";
+        ctx.fillText(s.id, s.x, s.y + s.radius + 14);
+        ctx.restore();
+      }
+    }
+
+    drawBobbins(ctx) {
+      for (const b of this.bobbins) {
+        const isActive = b.id === this.activeBobbinId;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        // Active selection ring
+        if (isActive) {
+          ctx.beginPath();
+          ctx.arc(0, 0, b.radius + 9 + b.pulseGlow * 5, 0, Math.PI * 2);
+          ctx.strokeStyle = b.reeling ? "#fde68a" : b.color;
+          ctx.lineWidth = b.reeling ? 3.5 : 2.2;
+          ctx.setLineDash(b.reeling ? [] : [5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Gear teeth rim
+        ctx.save();
+        ctx.rotate(b.spinAngle);
+        const teeth = 10;
+        ctx.fillStyle = "#926c35";
+        for (let i = 0; i < teeth; i++) {
+          ctx.save();
+          ctx.rotate((i / teeth) * Math.PI * 2);
+          ctx.fillRect(b.radius - 3, -3, 7, 6);
+          ctx.restore();
+        }
+
+        // Brass spool disc
+        const discGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, b.radius);
+        discGrad.addColorStop(0, "#fde68a");
+        discGrad.addColorStop(0.55, b.color);
+        discGrad.addColorStop(1, "#452e11");
+        ctx.beginPath();
+        ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = discGrad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fef08a";
+        ctx.stroke();
+
+        // Inner wound thread coils
+        ctx.beginPath();
+        ctx.arc(0, 0, b.radius * 0.58, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f1e36";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#4ce0d2";
+        ctx.stroke();
+        ctx.restore();
+
+        // Bobbin Node Number
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 13px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(b.id), 0, 1);
+
+        // Label below bobbin
+        ctx.font = "700 11px Segoe UI, sans-serif";
+        ctx.fillStyle = isActive ? "#fde68a" : "#94a3b8";
+        ctx.fillText(b.reeling ? `BOBBIN ${b.id} [REEL]` : `BOBBIN ${b.id}`, 0, b.radius + 17);
+
+        ctx.restore();
+      }
+    }
+
+    drawParticles(ctx) {
+      for (const p of this.particles) {
+        ctx.save();
+        ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  // Expose instance for inspection/debugging if needed & boot game
+  window.addEventListener("DOMContentLoaded", () => {
+    window.__game = new SymmetryShardGame();
+  });
+})();
