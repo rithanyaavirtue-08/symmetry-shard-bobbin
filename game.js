@@ -873,3 +873,103 @@
       this.controlFocus = "BOBBIN"; // BOBBIN | SHARD
       this.keys = new Set();
       this.reelBurstTimer = 0;
+      this.pointer = {
+        down: false,
+        x: 0,
+        y: 0,
+        dragShardId: null,
+        dragBobbinId: null
+      };
+
+      // Tide Simulation
+      this.tideState = "EBB"; // EBB | FLOOD
+      this.tideTimer = 0;
+      this.currentForce = { x: 0, y: 0 };
+
+      // Visual & Feedback Timers
+      this.globalTime = 0;
+      this.feedbackTimer = 0;
+      this.screenShake = 0;
+      this.lastFrameTime = performance.now();
+
+      this.initTideMotes();
+      this.loadLevel(1, false);
+      this.bindEvents();
+      this.showOverlay("start");
+      requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    initTideMotes() {
+      this.tideMotes = [];
+      for (let i = 0; i < 65; i++) {
+        this.tideMotes.push({
+          x: Math.random() * CANVAS_W,
+          y: Math.random() * CANVAS_H,
+          len: 18 + Math.random() * 28,
+          speedMul: 0.7 + Math.random() * 0.65,
+          alpha: 0.14 + Math.random() * 0.24
+        });
+      }
+    }
+
+    loadLevel(levelNum, resetCarryScore = false) {
+      if (resetCarryScore) {
+        this.carryScore = 0;
+      }
+      this.currentLevelNum = levelNum;
+      this.level = buildLevelConfig(levelNum);
+      this.score = this.carryScore;
+      this.spoolRemaining = this.level.spoolMax;
+      this.completedSeams = 0;
+
+      // Initialize Bobbins
+      this.bobbins = this.level.bobbins.map((b) => ({
+        ...b,
+        vx: 0,
+        vy: 0,
+        spinAngle: 0,
+        reeling: false,
+        pulseGlow: 0
+      }));
+
+      // Initialize Shards
+      this.shards = this.level.shards.map((s) => ({
+        ...s,
+        vx: 0,
+        vy: 0,
+        angVel: 0,
+        radius: 28,
+        locked: false,
+        invalidFlash: 0,
+        lockFlash: 0,
+        isNearTarget: false,
+        distToTarget: 999,
+        angleToTarget: 999
+      }));
+
+      // Build Threads (Bobbin -> Shard)
+      this.threads = [];
+      for (const shard of this.shards) {
+        for (const bid of shard.bobbinIds) {
+          this.threads.push({
+            bobbinId: bid,
+            shardId: shard.id,
+            restLength: shard.restLength,
+            maxLength: shard.maxLength,
+            tension: 0,
+            currentLength: 0
+          });
+        }
+      }
+
+      // Build Seams (Symmetrical Pairs)
+      const pairMap = new Map();
+      for (const s of this.shards) {
+        if (!pairMap.has(s.pairId)) pairMap.set(s.pairId, []);
+        pairMap.get(s.pairId).push(s);
+      }
+      this.seams = [];
+      for (const [pairId, pairShards] of pairMap.entries()) {
+        if (pairShards.length === 2) {
+          this.seams.push({
+            pairId,
