@@ -1724,3 +1724,128 @@
             const overlap = minDist - d;
 
             a.x -= nx * overlap * 0.5;
+            a.y -= ny * overlap * 0.5;
+            b.x += nx * overlap * 0.5;
+            b.y += ny * overlap * 0.5;
+
+            // Elastic impulse along normal
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              const restitution = 0.55;
+              const jImpulse = -(1 + restitution) * velAlongNormal;
+              a.vx -= jImpulse * 0.5 * nx;
+              a.vy -= jImpulse * 0.5 * ny;
+              b.vx += jImpulse * 0.5 * nx;
+              b.vy += jImpulse * 0.5 * ny;
+              if (Math.abs(velAlongNormal) > 35) {
+                this.sfx.clink();
+                this.spawnSparkles((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, "#e0f2fe", 6);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    evaluateShardAlignment(shard) {
+      shard.distToTarget = dist(shard, shard.target);
+      shard.angleToTarget = angleDiff(shard.angle, shard.target.angle);
+      shard.isNearTarget =
+        !shard.locked &&
+        shard.distToTarget <= this.level.posTolerance &&
+        shard.angleToTarget <= this.level.rotTolerance;
+    }
+
+    // =========================================================================
+    // PARTICLES & FEEDBACK
+    // =========================================================================
+    spawnSparkles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * 130;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45 + Math.random() * 0.45,
+          maxLife: 0.9,
+          size: 2 + Math.random() * 3.5,
+          color
+        });
+      }
+    }
+
+    updateParticles(dt) {
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.95;
+        p.vy *= 0.95;
+        p.life -= dt;
+        if (p.life <= 0) this.particles.splice(i, 1);
+      }
+    }
+
+    updateTideMotes(dt) {
+      const fx = this.currentForce.x;
+      const fy = this.currentForce.y;
+      const fMag = Math.hypot(fx, fy) || 1;
+      const speedBase = 24 + fMag * 1.15;
+      const ux = fx / fMag;
+      const uy = fy / fMag;
+
+      for (const m of this.tideMotes) {
+        m.x += ux * speedBase * m.speedMul * dt;
+        m.y += uy * speedBase * m.speedMul * dt;
+        if (m.x > CANVAS_W + 40) m.x = -40;
+        if (m.x < -40) m.x = CANVAS_W + 40;
+        if (m.y > CANVAS_H + 40) m.y = -40;
+        if (m.y < -40) m.y = CANVAS_H + 40;
+      }
+    }
+
+    showFeedback(text, kind = "info", duration = 2.0) {
+      this.dom.feedback.textContent = text;
+      this.dom.feedback.className = `feedback-banner ${kind}`;
+      this.feedbackTimer = duration;
+    }
+
+    hideFeedback() {
+      this.dom.feedback.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // HUD UPDATES
+    // =========================================================================
+    getSelectedShard() {
+      return this.shards.find((s) => s.id === this.selectedShardId) || null;
+    }
+
+    getActiveBobbin() {
+      return this.bobbins.find((b) => b.id === this.activeBobbinId) || null;
+    }
+
+    updateHUD() {
+      if (!this.level) return;
+
+      this.dom.hudLevel.textContent = this.level.title;
+      this.dom.hudScore.textContent = String(this.score);
+      this.dom.hudSeams.textContent = `${this.completedSeams} / ${this.totalSeams}`;
+
+      const pct = clamp((this.spoolRemaining / this.level.spoolMax) * 100, 0, 100);
+      this.dom.hudSpoolText.textContent = `${Math.ceil(this.spoolRemaining)} / ${this.level.spoolMax}`;
+      this.dom.hudSpoolBar.style.width = `${pct.toFixed(1)}%`;
+      this.dom.hudSpoolBar.classList.toggle("low", pct < 22);
+
+      // Tide HUD
+      const isFlood = this.tideState === "FLOOD";
+      this.dom.tideBadge.classList.toggle("tide-flood", isFlood);
+      this.dom.tideArrow.textContent = isFlood ? "↖" : "↘";
+      this.dom.hudTide.textContent = this.level.tide.cycles
+        ? isFlood
+          ? "FLOOD SURGE"
+          : "EBB FLOW"
