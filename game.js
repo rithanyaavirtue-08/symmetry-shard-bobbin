@@ -398,3 +398,128 @@
           {
             pairId: 3, name: "Emerald Kite", axisId: "axis-1", shape: "kite", palette: "emerald",
             targetA: { x: cx - 110, y: cy + 145, angle: -0.78 },
+            spawnA: { x: 390, y: 585, angle: 0.2 }, spawnB: { x: 830, y: 575, angle: -2.2 },
+            bobbinsA: [3], bobbinsB: [2, 3], restLength: 128, maxLength: 210
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 4) {
+      // Level 4: Sapphire Crown (4 pairs = 8 shards, 2 symmetric diagonal axes)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (+35°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 0.61, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (-35°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - 0.61, color: "#4ce0d2" }
+      ];
+      return {
+        levelNumber: 4,
+        title: "4 / 10 — Sapphire Crown",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 270,
+        petals: 10,
+        spoolMax: 1050,
+        posTolerance: 26,
+        rotTolerance: 0.27,
+        hint: "Level 4: 4 symmetrical seams! Keep dual-tethered bobbins balanced.",
+        tide: { cycles: true, cycleDuration: 7.2, ebbForce: { x: 102, y: 34 }, floodForce: { x: -116, y: -38 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 180, y: 240, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1020, y: 240, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 610, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Sapphire Kite", axisId: "axis-1", shape: "kite", palette: "sapphire",
+            targetA: { x: cx - 165, y: cy - 120, angle: 0.65 },
+            spawnA: { x: 175, y: 135, angle: -0.2 }, spawnB: { x: 960, y: 470, angle: -1.8 },
+            bobbinsA: [1], bobbinsB: [2, 3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Ruby Petal", axisId: "axis-2", shape: "petal", palette: "ruby",
+            targetA: { x: cx - 175, y: cy + 95, angle: -0.4 },
+            spawnA: { x: 185, y: 455, angle: 0.6 }, spawnB: { x: 995, y: 145, angle: 2.4 },
+            bobbinsA: [1, 3], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Amber Lancet", axisId: "axis-1", shape: "lancet", palette: "amber",
+            targetA: { x: cx + 85, y: cy - 55, angle: -1.3 },
+            spawnA: { x: 430, y: 600, angle: -0.3 }, spawnB: { x: 350, y: 160, angle: 1.1 },
+            bobbinsA: [3], bobbinsB: [1], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 4, name: "Teal Diamond", axisId: "axis-2", shape: "diamond", palette: "teal",
+            targetA: { x: cx - 10, y: cy + 125, angle: 1.25 },
+            spawnA: { x: 785, y: 135, angle: 0.1 }, spawnB: { x: 820, y: 585, angle: -2.4 },
+            bobbinsA: [2], bobbinsB: [3], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 5) {
+      // Level 5: Drifting Mullions (2 OFFSET axes, 4 pairs = 8 shards)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (OFFSET -36)", origin: { x: cx - 36, y: cy }, angle: Math.PI / 2 + 0.18, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (OFFSET +36)", origin: { x: cx + 36, y: cy }, angle: Math.PI / 2 - 0.32, color: "#4ce0d2" }
+      ];
+      return {
+        levelNumber: 5,
+        title: "5 / 10 — Drifting Mullions",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 270,
+        petals: 12,
+        spoolMax: 1080,
+        posTolerance: 25,
+        rotTolerance: 0.27,
+        hint: "Level 5: Off-center symmetry axes! Watch where each mirror slot lands.",
+        tide: { cycles: true, cycleDuration: 6.6, ebbForce: { x: 110, y: 36 }, floodForce: { x: -124, y: -40 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 175, y: 320, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1025, y: 320, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 610, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Emerald Kite", axisId: "axis-1", shape: "kite", palette: "emerald",
+            targetA: { x: cx - 175, y: cy - 95, angle: 0.5 },
+            spawnA: { x: 190, y: 165, angle: -0.3 }, spawnB: { x: 870, y: 175, angle: 2.3 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Amethyst Petal", axisId: "axis-2", shape: "petal", palette: "amethyst",
+            targetA: { x: cx - 135, y: cy + 105, angle: -0.5 },
+            spawnA: { x: 200, y: 495, angle: 0.5 }, spawnB: { x: 990, y: 470, angle: 2.4 },
+            bobbinsA: [1, 3], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 3, name: "Sapphire Lancet", axisId: "axis-1", shape: "lancet", palette: "sapphire",
+            targetA: { x: cx - 100, y: cy + 15, angle: -0.9 },
+            spawnA: { x: 380, y: 590, angle: -0.2 }, spawnB: { x: 785, y: 585, angle: -2.1 },
+            bobbinsA: [3], bobbinsB: [2, 3], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 4, name: "Amber Diamond", axisId: "axis-2", shape: "diamond", palette: "amber",
+            targetA: { x: cx - 45, y: cy - 105, angle: 0.9 },
+            spawnA: { x: 420, y: 130, angle: -0.1 }, spawnB: { x: 950, y: 160, angle: 2.2 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 6) {
+      // Level 6: Tri-Axis Prism (3 Hexagonal Symmetry Axes, 3 pairs = 6 shards)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (90°)", origin: { x: cx, y: cy }, angle: Math.PI / 2, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (+60°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + Math.PI / 3, color: "#4ce0d2" },
+        { id: "axis-3", label: "AXIS III (-60°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - Math.PI / 3, color: "#c084fc" }
+      ];
+      return {
+        levelNumber: 6,
+        title: "6 / 10 — Tri-Axis Prism",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 272,
