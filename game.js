@@ -2074,3 +2074,103 @@
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = "rgba(186, 230, 253, 0.14)";
         ctx.stroke();
+
+        // Decorative outer trefoil arch
+        const arcX = cx + Math.cos(aNext) * (R * 0.82);
+        const arcY = cy + Math.sin(aNext) * (R * 0.82);
+        ctx.beginPath();
+        ctx.arc(arcX, arcY, R * 0.14, 0, Math.PI * 2);
+        ctx.fillStyle =
+          i % 2 === 0 ? "rgba(56, 189, 248, 0.06)" : "rgba(245, 196, 94, 0.06)";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+        ctx.stroke();
+      }
+
+      // Central Rosette Medallion
+      const progress = this.totalSeams > 0 ? this.completedSeams / this.totalSeams : 0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.16, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245, 196, 94, ${0.12 + progress * 0.28})`;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = progress >= 1 ? "#fde68a" : "rgba(201, 154, 73, 0.65)";
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    drawSymmetryAxes(ctx) {
+      const selShard = this.getSelectedShard();
+      const R = this.level.roseRadius + 34;
+
+      for (const axis of this.level.axes) {
+        const isActiveAxis = selShard && selShard.axisId === axis.id;
+        const ux = Math.cos(axis.angle);
+        const uy = Math.sin(axis.angle);
+
+        ctx.save();
+        ctx.setLineDash([10, 7]);
+        ctx.lineDashOffset = -this.globalTime * 18;
+        ctx.beginPath();
+        ctx.moveTo(axis.origin.x - ux * R, axis.origin.y - uy * R);
+        ctx.lineTo(axis.origin.x + ux * R, axis.origin.y + uy * R);
+        ctx.lineWidth = isActiveAxis ? 3 : 1.8;
+        ctx.strokeStyle = axis.color;
+        ctx.globalAlpha = isActiveAxis ? 0.9 : 0.45;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label at axis end
+        const lx = axis.origin.x - ux * (R + 18);
+        const ly = axis.origin.y - uy * (R + 18);
+        ctx.globalAlpha = isActiveAxis ? 1 : 0.7;
+        ctx.fillStyle = axis.color;
+        ctx.font = "700 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(axis.label, lx, ly);
+        ctx.restore();
+      }
+    }
+
+    drawTargetSlots(ctx) {
+      const selShard = this.getSelectedShard();
+
+      for (const s of this.shards) {
+        if (s.locked) continue;
+
+        const isSelected = selShard && selShard.id === s.id;
+        const isPartnerOfSelected = selShard && selShard.partnerId === s.id;
+        const pal = GLASS_COLORS[s.palette];
+
+        ctx.save();
+        ctx.translate(s.target.x, s.target.y);
+        ctx.rotate(s.target.angle);
+
+        const poly = SHARD_SHAPES[s.shape];
+        ctx.beginPath();
+        poly.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+
+        if (s.isNearTarget) {
+          ctx.fillStyle = "rgba(253, 230, 138, 0.28)";
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 3;
+        } else if (isSelected) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+          ctx.strokeStyle = pal.light;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([5, 4]);
+        } else if (isPartnerOfSelected) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+          ctx.strokeStyle = "rgba(245, 196, 94, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 5]);
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 5]);
+        }
