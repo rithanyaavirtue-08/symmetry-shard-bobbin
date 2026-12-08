@@ -298,3 +298,103 @@
             name: "Amber Petal",
             axisId: "axis-1",
             shape: "petal",
+            palette: "amber",
+            targetA: { x: cx - 122, y: cy + 84, angle: -0.45 },
+            spawnA: { x: 235, y: 505, angle: 0.45 },
+            spawnB: { x: 965, y: 515, angle: 2.35 },
+            bobbinsA: [1],
+            bobbinsB: [2],
+            restLength: 135,
+            maxLength: 215
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 2) {
+      // Level 2: Tidal Symmetry Challenge
+      const axes = [
+        { id: "axis-1", label: "AXIS I (+22°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 + 0.38, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (-34°)", origin: { x: cx, y: cy }, angle: Math.PI / 2 - 0.59, color: "#4ce0d2" }
+      ];
+      return {
+        levelNumber: 2,
+        title: "2 / 10 — Tidal Challenge",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 268,
+        petals: 12,
+        spoolMax: 660,
+        posTolerance: 26,
+        rotTolerance: 0.28,
+        hint: "Level 2: Watch reversing Ebb/Flood tides & manage your spool!",
+        tide: { cycles: true, cycleDuration: 8.5, ebbForce: { x: 86, y: 26 }, floodForce: { x: -102, y: -32 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 185, y: 245, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1015, y: 265, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 605, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Emerald Lancet", axisId: "axis-1", shape: "lancet", palette: "emerald",
+            targetA: { x: cx - 135, y: cy - 125, angle: 0.72 },
+            spawnA: { x: 200, y: 155, angle: -0.25 }, spawnB: { x: 990, y: 195, angle: 2.35 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 125, maxLength: 205
+          },
+          {
+            pairId: 2, name: "Ruby Petal", axisId: "axis-2", shape: "petal", palette: "ruby",
+            targetA: { x: cx - 140, y: cy + 60, angle: -0.62 },
+            spawnA: { x: 190, y: 440, angle: 0.4 }, spawnB: { x: 995, y: 430, angle: 2.5 },
+            bobbinsA: [1, 3], bobbinsB: [2], restLength: 127, maxLength: 208
+          },
+          {
+            pairId: 3, name: "Amethyst Kite", axisId: "axis-2", shape: "kite", palette: "amethyst",
+            targetA: { x: cx + 15, y: cy + 185, angle: -1.18 },
+            spawnA: { x: 410, y: 590, angle: -0.4 }, spawnB: { x: 825, y: 555, angle: -2.15 },
+            bobbinsA: [3], bobbinsB: [2, 3], restLength: 127, maxLength: 208
+          }
+        ])
+      };
+    }
+
+    if (levelNum === 3) {
+      // Level 3: Twin Lanterns (Orthogonal Cross Axes)
+      const axes = [
+        { id: "axis-1", label: "AXIS I (VERT)", origin: { x: cx, y: cy }, angle: Math.PI / 2, color: "#f5c45e" },
+        { id: "axis-2", label: "AXIS II (HORIZ)", origin: { x: cx, y: cy }, angle: 0, color: "#4ce0d2" }
+      ];
+      return {
+        levelNumber: 3,
+        title: "3 / 10 — Twin Lanterns",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 258,
+        petals: 8,
+        spoolMax: 720,
+        posTolerance: 26,
+        rotTolerance: 0.28,
+        hint: "Level 3: Vertical & horizontal symmetry axes cross the rose window!",
+        tide: { cycles: true, cycleDuration: 7.8, ebbForce: { x: 94, y: -30 }, floodForce: { x: -108, y: 34 } },
+        axes,
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 190, y: 240, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 1010, y: 240, radius: 22, color: "#4ce0d2" },
+          { id: 3, label: "Bobbin 3", x: 600, y: 605, radius: 22, color: "#c084fc" }
+        ],
+        bridgeThreads: [[1, 2], [2, 3], [3, 1]],
+        shards: buildSymmetricPairs(axes, [
+          {
+            pairId: 1, name: "Sapphire Lancet", axisId: "axis-1", shape: "lancet", palette: "sapphire",
+            targetA: { x: cx - 105, y: cy - 135, angle: 0.55 },
+            spawnA: { x: 215, y: 140, angle: -0.3 }, spawnB: { x: 985, y: 145, angle: 2.6 },
+            bobbinsA: [1], bobbinsB: [2], restLength: 128, maxLength: 210
+          },
+          {
+            pairId: 2, name: "Amber Petal", axisId: "axis-2", shape: "petal", palette: "amber",
+            targetA: { x: cx - 185, y: cy + 72, angle: -0.42 },
+            spawnA: { x: 180, y: 465, angle: 0.55 }, spawnB: { x: 255, y: 315, angle: 1.2 },
+            bobbinsA: [1, 3], bobbinsB: [1], restLength: 126, maxLength: 208
+          },
+          {
+            pairId: 3, name: "Emerald Kite", axisId: "axis-1", shape: "kite", palette: "emerald",
+            targetA: { x: cx - 110, y: cy + 145, angle: -0.78 },
