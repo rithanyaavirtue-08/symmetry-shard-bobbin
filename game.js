@@ -1073,3 +1073,128 @@
 
     restartCurrentLevel() {
       this.loadLevel(this.currentLevelNum, this.currentLevelNum === 1);
+      this.screenState = "PLAYING";
+      this.showOverlay(null);
+      this.showFeedback(`Level ${this.currentLevelNum} restarted`, "info", 1.8);
+    }
+
+    togglePause() {
+      if (this.screenState === "PLAYING") {
+        this.screenState = "PAUSED";
+        this.keys.clear();
+        this.showOverlay("pause");
+      } else if (this.screenState === "PAUSED") {
+        this.screenState = "PLAYING";
+        this.showOverlay(null);
+      }
+    }
+
+    renderLevelSelector() {
+      const grid = this.dom.levelSelectGrid;
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (const meta of LEVEL_SUMMARIES) {
+        const isUnlocked = meta.num <= this.maxUnlockedLevel;
+        const isDone = this.completedLevels.has(meta.num);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `level-tile ${isDone ? "completed" : isUnlocked ? "unlocked" : "locked"}`;
+        btn.disabled = !isUnlocked;
+        btn.dataset.level = String(meta.num);
+        btn.title = isUnlocked
+          ? `Play Level ${meta.num}: ${meta.fullName}`
+          : `Complete Level ${meta.num - 1} to unlock`;
+        btn.innerHTML = `
+          <span class="level-tile-num">LVL ${meta.num}</span>
+          <span class="level-tile-name">${meta.shortName}</span>
+          <span class="level-tile-badge">${isDone ? "★ Restored" : isUnlocked ? "Play" : "Locked"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (!isUnlocked) return;
+          this.sfx.ensure();
+          this.startLevel(meta.num, meta.num === 1);
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    showOverlay(name) {
+      Object.entries(this.dom.overlays).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
+      if (name === "start") {
+        this.renderLevelSelector();
+        if (this.maxUnlockedLevel >= 2) {
+          const meta = LEVEL_SUMMARIES[this.maxUnlockedLevel - 1];
+          this.dom.btnStartL2.disabled = false;
+          this.dom.btnStartL2.textContent = `Continue Level ${meta.num}: ${meta.fullName}`;
+        } else {
+          this.dom.btnStartL2.disabled = true;
+          this.dom.btnStartL2.textContent = "Level 2: Tidal Symmetry (Locked)";
+        }
+      }
+    }
+
+    canvasCoords(clientEvt) {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: ((clientEvt.clientX - rect.left) / rect.width) * CANVAS_W,
+        y: ((clientEvt.clientY - rect.top) / rect.height) * CANVAS_H
+      };
+    }
+
+    handlePointerDown(evt) {
+      if (this.screenState !== "PLAYING") return;
+      this.sfx.ensure();
+      const pt = this.canvasCoords(evt);
+      this.pointer.down = true;
+      this.pointer.x = pt.x;
+      this.pointer.y = pt.y;
+      this.pointer.dragShardId = null;
+      this.pointer.dragBobbinId = null;
+
+      // Check Shard hit first (unlocked shards prioritized)
+      for (let i = this.shards.length - 1; i >= 0; i--) {
+        const s = this.shards[i];
+        if (dist(pt, s) <= s.radius + 10) {
+          this.selectedShardId = s.id;
+          this.controlFocus = "SHARD";
+          if (!s.locked) {
+            this.pointer.dragShardId = s.id;
+          }
+          this.sfx.select();
+          this.updateHUD();
+          return;
+        }
+      }
+
+      // Check Bobbin hit
+      for (const b of this.bobbins) {
+        if (dist(pt, b) <= b.radius + 14) {
+          this.activeBobbinId = b.id;
+          this.controlFocus = "BOBBIN";
+          this.pointer.dragBobbinId = b.id;
+          this.sfx.select();
+          this.updateHUD();
+          return;
+        }
+      }
+    }
+
+    handlePointerMove(evt) {
+      if (!this.pointer.down) return;
+      const pt = this.canvasCoords(evt);
+      this.pointer.x = pt.x;
+      this.pointer.y = pt.y;
+    }
+
+    handlePointerUp() {
+      this.pointer.down = false;
+      this.pointer.dragShardId = null;
+      this.pointer.dragBobbinId = null;
+    }
+
+    handleKeyDown(e) {
+      const code = e.code;
+
+      if (
