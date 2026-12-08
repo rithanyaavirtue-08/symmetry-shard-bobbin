@@ -223,3 +223,78 @@
         maxLength: spec.bobbinsA.length > 1 ? maxLen + 22 : maxLen
       });
 
+      shards.push({
+        id: `${spec.pairId}B`,
+        name: `${spec.name} B`,
+        pairId: spec.pairId,
+        partnerId: `${spec.pairId}A`,
+        axisId: spec.axisId,
+        shape: spec.shape,
+        palette: spec.palette,
+        x: spec.spawnB.x,
+        y: spec.spawnB.y,
+        angle: spec.spawnB.angle,
+        target: targetB,
+        bobbinIds: spec.bobbinsB,
+        restLength: spec.bobbinsB.length > 1 ? restLen + 18 : restLen,
+        maxLength: spec.bobbinsB.length > 1 ? maxLen + 22 : maxLen
+      });
+    }
+    return shards;
+  }
+
+  function buildLevelConfig(levelNum) {
+    const cx = 600;
+    const cy = 360;
+
+    if (levelNum === 1) {
+      // Level 1: Rose Window Training (1 vertical axis, 2 bobbins, 4 shards, calm tide)
+      const axis1 = {
+        id: "axis-1",
+        label: "AXIS I",
+        origin: { x: cx, y: cy },
+        angle: Math.PI / 2,
+        color: "#f5c45e"
+      };
+      return {
+        levelNumber: 1,
+        title: "1 / 10 — Training",
+        roseCenter: { x: cx, y: cy },
+        roseRadius: 235,
+        petals: 8,
+        spoolMax: 1000,
+        posTolerance: 28,
+        rotTolerance: 0.3,
+        hint: "Level 1: Select Bobbin (1/2) + WASD, press Space to reel shards!",
+        tide: {
+          cycles: false,
+          cycleDuration: 999,
+          ebbForce: { x: 16, y: 4 },
+          floodForce: { x: -16, y: -4 }
+        },
+        axes: [axis1],
+        bobbins: [
+          { id: 1, label: "Bobbin 1", x: 205, y: 345, radius: 22, color: "#f5c45e" },
+          { id: 2, label: "Bobbin 2", x: 995, y: 375, radius: 22, color: "#4ce0d2" }
+        ],
+        bridgeThreads: [[1, 2]],
+        shards: buildSymmetricPairs([axis1], [
+          {
+            pairId: 1,
+            name: "Sapphire Kite",
+            axisId: "axis-1",
+            shape: "kite",
+            palette: "sapphire",
+            targetA: { x: cx - 108, y: cy - 72, angle: 0.48 },
+            spawnA: { x: 245, y: 205, angle: -0.35 },
+            spawnB: { x: 955, y: 215, angle: -2.4 },
+            bobbinsA: [1],
+            bobbinsB: [2],
+            restLength: 135,
+            maxLength: 215
+          },
+          {
+            pairId: 2,
+            name: "Amber Petal",
+            axisId: "axis-1",
+            shape: "petal",
